@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SB pelis.com - Premium v5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght=400;600;800&family=Outfit:wght=300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #04060a;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Montserrat', sans-serif;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #04060a; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ef4444; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <div id="toastNotification" class="fixed top-24 right-4 z-50 transform translate-x-full transition-transform duration-300 bg-gray-950 border border-emerald-500 text-white px-5 py-3.5 rounded-2xl flex items-center space-x-3 shadow-2xl">
+        <div class="bg-emerald-600 text-white p-1.5 rounded-lg"><i class="fa-solid fa-circle-check"></i></div>
+        <span id="toastMessage" class="text-sm font-semibold">Listo</span>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-[#04060a]/90 backdrop-blur-md border-b border-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" onclick="showSection('inicio')" class="flex items-center space-x-2 group">
+                <div class="bg-red-600 text-white p-2 rounded-lg font-black tracking-tighter group-hover:bg-red-700 transition">
+                    <span class="text-xl">SB</span>
+                </div>
+                <span class="text-xl font-extrabold tracking-wider text-white group-hover:text-red-500 transition brand-font">
+                    pelis.com<span class="text-red-600"></span>
+                </span>
+            </a>
+
+            <nav class="hidden md:flex space-x-6 text-sm font-semibold">
+                <button onclick="showSection('inicio')" class="text-red-500 hover:text-red-400 transition flex items-center space-x-1" id="nav-inicio">
+                    <i class="fa-solid fa-house"></i> <span>Inicio</span>
+                </button>
+                <button onclick="showSection('estrenos')" class="text-gray-300 hover:text-white transition flex items-center space-x-1" id="nav-estrenos">
+                    <i class="fa-solid fa-fire"></i> <span>Estrenos</span>
+                </button>
+                <button onclick="showSection('peliculas')" class="text-gray-300 hover:text-white transition flex items-center space-x-1" id="nav-peliculas">
+                    <i class="fa-solid fa-film"></i> <span>Películas</span>
+                </button>
+                <button onclick="showSection('series')" class="text-gray-300 hover:text-white transition flex items-center space-x-1" id="nav-series">
+                    <i class="fa-solid fa-tv"></i> <span>Series</span>
+                </button>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <button id="adminLoginBtn" onclick="toggleAdminMode()" class="bg-gray-900 border border-gray-800 hover:bg-gray-800 text-gray-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-lock text-amber-500" id="lockIcon"></i>
+                    <span id="adminBtnText">Admin</span>
+                </button>
+                <button id="addContentBtn" onclick="openAddMovieModal()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-bold hidden flex items-center space-x-1 transition">
+                    <i class="fa-solid fa-plus"></i> <span>Añadir Peli</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 w-full">
+        <div class="relative max-w-md mx-auto sm:mx-0">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="searchBar" oninput="searchMovies()" placeholder="Buscar películas o series..." class="w-full bg-gray-950 border border-gray-900 focus:border-red-600 focus:ring-1 focus:ring-red-600 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition shadow-lg">
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+        <div id="section-inicio" class="space-y-12 page-section">
+            <div>
+                <h2 class="text-xl font-bold text-white flex items-center space-x-2 mb-6">
+                    <span class="w-1.5 h-6 bg-red-600 rounded-full"></span>
+                    <span>Películas y Series de Drive</span>
+                </h2>
+                <div id="main-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"></div>
+            </div>
+        </div>
+
+        <div id="section-estrenos" class="page-section hidden"><h2 class="text-xl font-bold text-white mb-6">Últimos Estrenos</h2><div id="estrenos-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"></div></div>
+        <div id="section-peliculas" class="page-section hidden"><h2 class="text-xl font-bold text-white mb-6">Películas</h2><div id="peliculas-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"></div></div>
+        <div id="section-series" class="page-section hidden"><h2 class="text-xl font-bold text-white mb-6">Series de TV</h2><div id="series-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6"></div></div>
+    </main>
+
+    <div id="playModal" class="fixed inset-0 z-50 overflow-y-auto hidden bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#0b101c] border border-gray-800 rounded-3xl max-w-2xl w-full p-6 relative space-y-6 max-h-[90vh] overflow-y-auto">
+            <button onclick="closePlayer()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl z-10"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex flex-col sm:flex-row gap-6">
+                <img id="playPoster" src="" class="w-full sm:w-40 h-56 object-cover rounded-xl border border-gray-800 shadow-lg">
+                <div class="space-y-4 flex-1">
+                    <h2 id="playTitle" class="text-2xl font-bold text-white brand-font">Título</h2>
+                    <p id="playSynopsis" class="text-gray-400 text-xs sm:text-sm leading-relaxed">Sinopsis...</p>
+                    <div id="externalButtons" class="flex flex-wrap gap-2 pt-2"></div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-900/50 p-5 rounded-2xl border border-gray-800/80 space-y-4">
+                <div id="userSeasonsContainer" class="hidden space-y-2">
+                    <span class="text-xs font-bold text-gray-400 block uppercase tracking-wider">Selecciona la Temporada:</span>
+                    <div id="userSeasonsTabs" class="flex flex-wrap gap-2"></div>
+                </div>
+                
+                <span class="text-xs font-bold text-gray-400 block uppercase tracking-wider mt-2"><i class="fa-solid fa-server text-red-500 mr-1"></i> Opciones de reproducción</span>
+                <div id="userEpisodesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addMovieModal" class="fixed inset-0 z-50 overflow-y-auto hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0b101c] border border-gray-800 rounded-3xl max-w-xl w-full p-6 relative max-h-[95vh] overflow-y-auto">
+            <button onclick="closeAddMovieModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="text-lg font-bold text-white mb-4">Administrar en SB pelis.com</h2>
+            <form id="movieForm" onsubmit="saveMovie(event)" class="space-y-4 text-xs text-gray-300">
+                <input type="hidden" id="movieIdx">
+                <input type="hidden" id="mPosterBase64">
+                
+                <div><label class="block mb-1 font-bold">TÍTULO</label><input type="text" id="mTitle" required class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-white"></div>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block mb-1 font-bold">TIPO</label>
+                        <select id="mType" onchange="handleTypeChange()" class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-white"><option value="movie">Película</option><option value="serie">Serie</option></select>
+                    </div>
+                    <div><label class="block mb-1 font-bold">GÉNERO</label><input type="text" id="mGenre" value="Acción" class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-white"></div>
+                </div>
+                
+                <div class="bg-gray-950 p-3 rounded-xl border border-gray-900 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="font-bold text-red-500 uppercase tracking-wider"><i class="fa-solid fa-clapperboard mr-1"></i> Configurar Contenido</label>
+                        <button type="button" id="addSeasonBtn" onclick="addSeasonField()" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-[10px] font-bold hidden"><i class="fa-solid fa-plus"></i> Nueva Temporada</button>
+                    </div>
+                    
+                    <div id="adminSeasonTabs" class="flex flex-wrap gap-1.5 hidden"></div>
+                    
+                    <div>
+                        <span id="linksTitleLabel" class="block mb-1 font-bold text-gray-400">ENLACES DE DRIVE (UNO POR LÍNEA)</span>
+                        <textarea id="mLinks" rows="3" class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-white font-mono text-xs" placeholder="https://drive.google.com/..."></textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block mb-1 font-bold text-red-400"><i class="fa-brands fa-youtube mr-1"></i> TRÁILER (YOUTUBE)</label>
+                        <input type="url" id="mTrailer" class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-white font-mono" placeholder="https://www.youtube.com/watch?v=...">
+                    </div>
+                    <div>
+                        <label class="block mb-1 font-bold text-emerald-400"><i class="fa-solid fa-download mr-1"></i> ENLACE DE DESCARGA DIRECTA</label>
+                        <input type="url" id="mDownload" class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-white font-mono" placeholder="https://...">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 items-center bg-gray-900/40 p-3 rounded-xl border border-gray-800">
+                    <div class="col-span-2">
+                        <label class="block mb-1 font-bold text-amber-500"><i class="fa-solid fa-image mr-1"></i> IMAGEN DEL PÓSTER</label>
+                        <input type="file" id="mPosterFile" accept="image/*" onchange="handleFileSelect(this)" class="w-full text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gray-800 file:text-white hover:file:bg-gray-700 cursor-pointer">
+                    </div>
+                    <div class="flex flex-col items-center justify-center">
+                        <img id="mPosterPreview" src="https://via.placeholder.com/108x150?text=Sin+Foto" class="w-16 h-20 object-cover rounded-lg border border-gray-800 bg-black">
+                    </div>
+                </div>
+                
+                <div><label class="block mb-1 font-bold">SINOPSIS</label><textarea id="mSynopsis" rows="2" class="w-full bg-gray-900 border border-gray-800 rounded-lg p-2 text-white"></textarea></div>
+                <div class="flex items-center space-x-2"><input type="checkbox" id="mEstreno" class="w-4 h-4"><label class="font-bold">¿Marcar como Estreno?</label></div>
+                <div class="flex justify-between items-center pt-2">
+                    <button type="button" id="delMovieBtn" onclick="deleteMovie()" class="bg-red-900 text-white px-3 py-2 rounded-lg font-bold hidden">Eliminar</button>
+                    <button type="submit" class="bg-red-600 text-white px-5 py-2 rounded-lg font-bold ml-auto">Guardar Todo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-[#020305] border-t border-gray-900 py-6 mt-auto text-center text-xs text-gray-600"><p>&copy; 2026 SB pelis.com. Todos los derechos reservados.</p></footer>
+
+    <script>
+        let isAdmin = false;
+        let movies = [];
+        let searchQuery = ""; 
+        
+        let currentAdminSeasons = {"Temporada 1": ""};
+        let activeAdminSeasonTab = "Temporada 1";
+        let activeUserMovieIdx = null;
+
+        const defaultMovies = [
+            {
+                id: 1, title: "Dear Killer Nannies: Criado por sicarios", genre: "Acción", year: 2026, rating: 5.0, type: "serie", isEstreno: true,
+                posterUrl: "https://lumiere-a.akamaihd.net/v1/images/d_dkn_main-art_1080x1350_pre_las_1_f6dc0997.jpeg?region=0%2C0%2C640%2C800",
+                synopsis: "Un joven es criado y entrenado en secreto por un letal grupo de sicarios.",
+                movieFile: "https://drive.google.com/file/d/1g-zgYkzyFCD8HEZMheRGCzQJtoB4NThB/view?usp=drive_link",
+                seasons: {"Temporada 1": "https://drive.google.com/file/d/1g-zgYkzyFCD8HEZMheRGCzQJtoB4NThB/view?usp=drive_link", "Temporada 2": "https://drive.google.com"},
+                trailerUrl: "https://www.youtube.com",
+                downloadUrl: ""
+            }
+        ];
+
+        function initData() {
+            const savedMovies = localStorage.getItem('sb_movies_v2');
+            movies = savedMovies ? JSON.parse(savedMovies) : [...defaultMovies];
+            localStorage.setItem('sb_movies_v2', JSON.stringify(movies));
+            renderGrids();
+        }
+
+        function toggleAdminMode() {
+            if (!isAdmin) {
+                const pass = prompt("Introduce la clave maestra de administrador:");
+                if (pass === "7777") {
+                    isAdmin = true;
+                    document.getElementById('lockIcon').className = "fa-solid fa-lock-open text-emerald-500";
+                    document.getElementById('adminBtnText').innerText = "Admin: ON";
+                    document.getElementById('addContentBtn').classList.remove('hidden');
+                    showToast("Modo administrador activado");
+                } else { alert("Clave incorrecta."); }
+            } else {
+                isAdmin = false;
+                document.getElementById('lockIcon').className = "fa-solid fa-lock text-amber-500";
+                document.getElementById('adminBtnText').innerText = "Admin";
+                document.getElementById('addContentBtn').classList.add('hidden');
+                showToast("Modo administrador apagado");
+            }
+            renderGrids();
+        }
+
+        function searchMovies() {
+            searchQuery = document.getElementById('searchBar').value.toLowerCase().trim();
+            renderGrids();
+        }
+
+        function renderGrids() {
+            const mainGrid = document.getElementById('main-grid');
+            if (!mainGrid) return; 
+            
+            mainGrid.innerHTML = "";
+            document.getElementById('estrenos-grid').innerHTML = "";
+            document.getElementById('peliculas-grid').innerHTML = "";
+            document.getElementById('series-grid').innerHTML = "";
+
+            movies.forEach((movie, idx) => {
+                if (searchQuery !== "" && !movie.title.toLowerCase().includes(searchQuery)) return;
+
+                const editBtn = isAdmin ? `
+                    <button onclick="event.stopPropagation(); editMovie(${idx})" class="w-full mt-2 bg-amber-600 hover:bg-amber-700 text-xs py-1.5 rounded-lg font-bold text-white flex items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-pen-to-square"></i> Modificar
+                    </button>
+                ` : '';
+
+                const card = `
+                    <div onclick="watchMovie(${idx})" class="bg-gray-950 border border-gray-900 rounded-2xl overflow-hidden shadow-lg group hover:border-red-600 transition duration-300 cursor-pointer">
+                        <img src="${movie.posterUrl}" class="w-full h-64 object-cover">
+                        <div class="p-4 space-y-1">
+                            <h3 class="text-white text-sm font-bold truncate">${movie.title}</h3>
+                            <div class="flex justify-between items-center text-xs text-gray-400">
+                                <span class="uppercase text-[10px] text-red-500 font-bold">${movie.type}</span>
+                                <span class="text-gray-500 font-medium text-[11px]">${movie.year || 2026}</span>
+                                <span class="text-yellow-400"><i class="fa-solid fa-star"></i> ${movie.rating}</span>
+                            </div>
+                            ${editBtn}
+                        </div>
+                    </div>
+                `;
+                mainGrid.innerHTML += card;
+                if (movie.isEstreno) document.getElementById('estrenos-grid').innerHTML += card;
+                if (movie.type === 'movie') document.getElementById('peliculas-grid').innerHTML += card;
+                if (movie.type === 'serie') document.getElementById('series-grid').innerHTML += card;
+            });
+        }
+
+        function handleTypeChange() {
+            const type = document.getElementById('mType').value;
+            const addSeasonBtn = document.getElementById('addSeasonBtn');
+            const adminSeasonTabs = document.getElementById('adminSeasonTabs');
+            const label = document.getElementById('linksTitleLabel');
+
+            if (type === 'serie') {
+                addSeasonBtn.classList.remove('hidden');
+                adminSeasonTabs.classList.remove('hidden');
+                label.innerText = `ENLACES DE LA ${activeAdminSeasonTab.toUpperCase()} (UNO POR LÍNEA)`;
+                renderAdminSeasonTabs();
+            } else {
+                addSeasonBtn.classList.add('hidden');
+                adminSeasonTabs.classList.add('hidden');
+                label.innerText = "ENLACES DE DRIVE (VER EN LÍNEA - UNO POR LÍNEA)";
+            }
+        }
+
+        function renderAdminSeasonTabs() {
+            const container = document.getElementById('adminSeasonTabs');
+            container.innerHTML = "";
+            Object.keys(currentAdminSeasons).forEach(sName => {
+                const isActive = sName === activeAdminSeasonTab;
+                container.innerHTML += `
+                    <button type="button" onclick="switchAdminSeason('${sName}')" class="px-2.5 py-1 rounded font-bold text-[11px] transition ${isActive ? 'bg-red-600 text-white' : 'bg-gray-900 text-gray-400 hover:bg-gray-800'}">
+                        ${sName}
+                    </button>
+                `;
+            });
+        }
+
+        function switchAdminSeason(targetSeason) {
+            currentAdminSeasons[activeAdminSeasonTab] = document.getElementById('mLinks').value;
+            activeAdminSeasonTab = targetSeason;
+            document.getElementById('mLinks').value = currentAdminSeasons[targetSeason] || "";
+            document.getElementById('linksTitleLabel').innerText = `ENLACES DE LA ${targetSeason.toUpperCase()} (UNO POR LÍNEA)`;
+            renderAdminSeasonTabs();
+        }
+
+        function addSeasonField() {
+            currentAdminSeasons[activeAdminSeasonTab] = document.getElementById('mLinks').value;
+            const count = Object.keys(currentAdminSeasons).length + 1;
+            const newSeasonName = `Temporada ${count}`;
+            currentAdminSeasons[newSeasonName] = "";
+            switchAdminSeason(newSeasonName);
+        }
+
+        function watchMovie(idx) {
+            activeUserMovieIdx = idx;
+            const movie = movies[idx];
+            document.getElementById('playTitle').innerText = movie.title;
+            document.getElementById('playSynopsis').innerText = movie.synopsis;
+            document.getElementById('playPoster').src = movie.posterUrl;
+
+            const extButtonsContainer = document.getElementById('externalButtons');
+            extButtonsContainer.innerHTML = "";
+            
+            if (movie.trailerUrl) {
+                extButtonsContainer.innerHTML += `
+                    <a href="${movie.trailerUrl}" target="_blank" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-lg">
+                        <i class="fa-brands fa-youtube text-sm"></i> Ver Tráiler
+                    </a>
+                `;
+            }
+            if (movie.downloadUrl) {
+                extButtonsContainer.innerHTML += `
+                    <a href="${movie.downloadUrl}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-lg">
+                        <i class="fa-solid fa-cloud-arrow-down text-sm"></i> Descargar Película
+                    </a>
+                `;
+            }
+
+            const seasonsContainer = document.getElementById('userSeasonsContainer');
+            const seasonsTabs = document.getElementById('userSeasonsTabs');
+
+            if (movie.type === 'serie' && movie.seasons && Object.keys(movie.seasons).length > 0) {
+                seasonsContainer.classList.remove('hidden');
+                seasonsTabs.innerHTML = "";
+                
+                const firstSeason = Object.keys(movie.seasons)[0];
+                Object.keys(movie.seasons).forEach((sName, i) => {
+                    seasonsTabs.innerHTML += `
+                        <button onclick="loadUserSeasonLinks('${sName}')" id="userTab-${sName}" class="user-season-btn bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                            ?? ${sName}
+                        </button>
+                    `;
+                });
+                loadUserSeasonLinks(firstSeason);
+            } else {
+                seasonsContainer.classList.add('hidden');
+                loadDirectLinks(movie.movieFile || "");
+            }
+
+            document.getElementById('playModal').classList.remove('hidden');
+        }
+
+        function loadUserSeasonLinks(sName) {
+            document.querySelectorAll('.user-season-btn').forEach(b => b.classList.replace('bg-red-600', 'bg-gray-900'));
+            const activeBtn = document.getElementById(`userTab-${sName}`);
+            if(activeBtn) activeBtn.classList.replace('bg-gray-900', 'bg-red-600');
+
+            const movie = movies[activeUserMovieIdx];
+            const contentRaw = movie.seasons ? movie.seasons[sName] : "";
+            loadDirectLinks(contentRaw);
+        }
+
+        function loadDirectLinks(rawText) {
+            const links = rawText.split('\n').map(l => l.trim()).filter(l => l !== "");
+            const episodesGrid = document.getElementById('userEpisodesGrid');
+            episodesGrid.innerHTML = "";
+            
+            if(links.length === 0) {
+                episodesGrid.innerHTML = `<span class="text-xs text-gray-500 col-span-3 py-2">Próximamente más contenido...</span>`;
+                return;
+            }
+
+            links.forEach((link, i) => {
+                episodesGrid.innerHTML += `
+                    <a href="${link}" target="_blank" class="bg-gray-900 border border-gray-800 hover:bg-red-900/40 text-gray-200 text-xs py-2.5 px-3 rounded-xl font-bold text-center block transition truncate">
+                        <i class="fa-solid fa-play mr-1 text-red-500"></i> Opción ${i + 1}
+                    </a>
+                `;
+            });
+        }
+
+        function closePlayer() { document.getElementById('playModal').classList.add('hidden'); }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.page-section').forEach(section => section.classList.add('hidden'));
+            document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('text-red-500');
+                btn.classList.add('text-gray-300');
+            });
+            document.getElementById(`nav-${sectionId}`).classList.add('text-red-500');
+        }
+
+        function handleFileSelect(input) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert("La imagen supera los 2MB permitidos.");
+                    input.value = "";
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('mPosterBase64').value = e.target.result;
+                    document.getElementById('mPosterPreview').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // REINICIO DE FORMULARIO
+        function openAddMovieModal() {
+            document.getElementById('movieForm').reset();
+            document.getElementById('movieIdx').value = "";
+            document.getElementById('mPosterBase64').value = "";
+            document.getElementById('mPosterPreview').src = "https://via.placeholder.com/108x150?text=Sin+Foto";
+            document.getElementById('delMovieBtn').classList.add('hidden');
+            
+            currentAdminSeasons = {"Temporada 1": ""};
+            activeAdminSeasonTab = "Temporada 1";
+            
+            document.getElementById('addMovieModal').classList.remove('hidden');
+            handleTypeChange();
+        }
+
+        function closeAddMovieModal() { document.getElementById('addMovieModal').classList.add('hidden'); }
+
+        function editMovie(idx) {
+            const movie = movies[idx];
+            document.getElementById('movieIdx').value = idx;
+            document.getElementById('mTitle').value = movie.title;
+            document.getElementById('mType').value = movie.type;
+            document.getElementById('mGenre').value = movie.genre;
+            
+            document.getElementById('mTrailer').value = movie.trailerUrl || "";
+            document.getElementById('mDownload').value = movie.downloadUrl || "";
+            document.getElementById('mPosterBase64').value = movie.posterUrl;
+            document.getElementById('mPosterPreview').src = movie.posterUrl || "https://via.placeholder.com/108x150?text=Sin+Foto";
+            document.getElementById('mSynopsis').value = movie.synopsis;
+            document.getElementById('mEstreno').checked = movie.isEstreno;
+            document.getElementById('delMovieBtn').classList.remove('hidden');
+
+            if(movie.type === 'serie' && movie.seasons) {
+                currentAdminSeasons = JSON.parse(JSON.stringify(movie.seasons));
+                activeAdminSeasonTab = Object.keys(currentAdminSeasons)[0] || "Temporada 1";
+                document.getElementById('mLinks').value = currentAdminSeasons[activeAdminSeasonTab] || "";
+            } else {
+                currentAdminSeasons = {"Temporada 1": ""};
+                activeAdminSeasonTab = "Temporada 1";
+                document.getElementById('mLinks').value = movie.movieFile || "";
+            }
+
+            document.getElementById('addMovieModal').classList.remove('hidden');
+            handleTypeChange();
+        }
+
+        function saveMovie(e) {
+            e.preventDefault();
+            const idx = document.getElementById('movieIdx').value;
+            const finalPoster = document.getElementById('mPosterBase64').value;
+            const type = document.getElementById('mType').value;
+
+            if(!finalPoster) {
+                alert("Por favor, sube una carátula o póster.");
+                return;
+            }
+
+            if (type === 'serie') {
+                currentAdminSeasons[activeAdminSeasonTab] = document.getElementById('mLinks').value;
+            }
+
+            const movieData = {
+                id: idx !== "" ? movies[idx].id : Date.now(),
+                title: document.getElementById('mTitle').value,
+                type: type,
+                genre: document.getElementById('mGenre').value,
+                movieFile: type === 'movie' ? document.getElementById('mLinks').value : "",
+                seasons: type === 'serie' ? currentAdminSeasons : null,
+                trailerUrl: document.getElementById('mTrailer').value,
+                downloadUrl: document.getElementById('mDownload').value,
+                posterUrl: finalPoster,
+                synopsis: document.getElementById('mSynopsis').value,
+                isEstreno: document.getElementById('mEstreno').checked,
+                rating: idx !== "" ? movies[idx].rating : 5.0,
+                year: 2026
+            };
+
+            if (idx !== "") { movies[idx] = movieData; } 
+            else { movies.push(movieData); }
+
+            try {
+                localStorage.setItem('sb_movies_v2', JSON.stringify(movies));
+                renderGrids();
+                closeAddMovieModal();
+                showToast("Cambios guardados con éxito en SB pelis.com");
+            } catch (error) {
+                alert("Error: Archivo de imagen demasiado pesado.");
+            }
+        }
+
+        function deleteMovie() {
+            const idx = document.getElementById('movieIdx').value;
+            if(idx !== "" && confirm("¿Seguro que deseas remover este contenido de SB pelis.com?")) {
+                movies.splice(idx, 1);
+                localStorage.setItem('sb_movies_v2', JSON.stringify(movies));
+                renderGrids();
+                closeAddMovieModal();
+                showToast("Contenido eliminado");
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('translate-x-full');
+            setTimeout(() => { toast.classList.add('translate-x-full'); }, 3000);
+        }
+
+        window.onload = initData;
+    </script>
+</body>
+</html>
